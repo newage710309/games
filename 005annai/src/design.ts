@@ -1,6 +1,7 @@
 // デザイン確認用：場面ごとの画面と、お客さん・変装ゆきだるまの一覧を描く（開発時だけ使う）。
 import { HEIGHT, HUD_H, LINE_Y, SAKURA_Y, WIDTH } from './game/constants';
 import { ANIMAL_NAME, BEASTS, BIRDS, drawAnimal, type AnimalKind, type Mood } from './game/guests';
+import { t as tr } from './i18n';
 import { drawSakura } from './game/sakura';
 import {
   drawCounter,
@@ -231,20 +232,20 @@ label('← とり（空の会場）', 140, 30, 20, '#3a6aa3');
 for (const [i, k] of BIRDS.entries()) {
   const x = 110 + i * 150;
   drawAnimal(sheet, x, 190, k, { scale: 3.4 });
-  label(ANIMAL_NAME[k], x, 215);
+  label(tr(ANIMAL_NAME[k]), x, 215);
 }
 label('けもの（森の会場）→', 900, 30, 20, '#4a8a3a');
 for (const [i, k] of BEASTS.entries()) {
   const x = 870 + i * 150;
   drawAnimal(sheet, x, 190, k, { scale: 3.4 });
-  label(ANIMAL_NAME[k], x, 215);
+  label(tr(ANIMAL_NAME[k]), x, 215);
 }
 label('↑ 雪だるま（入場おことわり）と変装', 220, 270, 20, '#b8483e');
 const disguises: Disguise[] = ['none', 'karasu', 'risu', 'kitsune', 'usagi', 'sumi', 'doro', 'kigurumi', 'shimaenaga'];
 for (const [i, d] of disguises.entries()) {
   const x = 90 + i * 155;
   drawSnowGuest(sheet, x, 470, d, { scale: 3.4 });
-  label(DISGUISE_NAME[d], x, 500);
+  label(tr(DISGUISE_NAME[d]), x, 500);
   label(`手がかり：${DISGUISE_TELL[d]}`, x, 522, 12, '#8a5a3a');
 }
 label('案内係のさくらちゃん', 140, 580, 20);

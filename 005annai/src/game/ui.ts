@@ -31,6 +31,15 @@ export function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath();
 }
 
+/** 太さと大きさを決める。maxWidth より長い文は、入るまで小さくする（看板やボタン用）。 */
+function setFont(ctx: CanvasRenderingContext2D, s: string, size: number, bold: boolean, maxWidth: number): void {
+  const font = (px: number): string => `${bold ? 'bold ' : ''}${px}px ${FONT}`;
+  ctx.font = font(size);
+  if (maxWidth === Infinity) return;
+  const w = ctx.measureText(s).width;
+  if (w > maxWidth) ctx.font = font((size * maxWidth) / w);
+}
+
 /** 1 秒に hz 回の点滅（true の間だけ描く）。 */
 export const blink = (t: number, hz = 1.6): boolean => Math.floor(t * hz * 2) % 2 === 0;
 
@@ -42,9 +51,10 @@ export function text(
   size: number,
   color: string,
   bold = false,
-  align: CanvasTextAlign = 'center'
+  align: CanvasTextAlign = 'center',
+  maxWidth = Infinity
 ): void {
-  ctx.font = `${bold ? 'bold ' : ''}${size}px ${FONT}`;
+  setFont(ctx, s, size, bold, maxWidth);
   ctx.fillStyle = color;
   ctx.textAlign = align;
   ctx.textBaseline = 'middle';
@@ -59,9 +69,10 @@ export function outlinedText(
   y: number,
   size: number,
   color: string,
-  outline = '#1a2b4a'
+  outline = '#1a2b4a',
+  maxWidth = Infinity
 ): void {
-  ctx.font = `bold ${size}px ${FONT}`;
+  setFont(ctx, s, size, true, maxWidth);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';

@@ -1,4 +1,5 @@
 // ゆきまつりの入口（背景・受付・情報欄）と、案内係のさくらちゃんを描く。
+import { t as tr } from '../i18n';
 import {
   FAR_SCALE,
   FOOTER_H,
@@ -133,8 +134,8 @@ function venueSign(ctx: CanvasRenderingContext2D, side: -1 | 1, t: number): void
   rr(ctx, x - 40, y - 52, 80, 58, 8);
   ctx.fill();
   ctx.stroke();
-  text(ctx, side < 0 ? 'そらの' : 'もりの', x, y - 40, 13, '#3a4a6a', true);
-  text(ctx, 'かいじょう', x, y - 25, 13, '#3a4a6a', true);
+  text(ctx, tr(side < 0 ? 'signSky' : 'signForest'), x, y - 40, 13, '#3a4a6a', true, 'center', 74);
+  text(ctx, tr('signVenue'), x, y - 25, 13, '#3a4a6a', true, 'center', 74);
   // 矢印（ゆっくり動く）
   const nudge = Math.sin(t * 4) * 3;
   ctx.fillStyle = side < 0 ? '#4f86c6' : '#5aa04a';
@@ -194,7 +195,7 @@ function entranceArch(ctx: CanvasRenderingContext2D): void {
   ctx.beginPath();
   ctx.ellipse(cx, y - 81, 74, 5, 0, Math.PI, 0);
   ctx.fill();
-  text(ctx, 'ゆきまつり', cx, y - 68, 15, '#fff6d8', true);
+  text(ctx, tr('signFestival'), cx, y - 68, 15, '#fff6d8', true, 'center', 132);
   // ちょうちん
   for (const dx of [-40, 40]) {
     ctx.fillStyle = '#ffcf6a';
@@ -228,7 +229,7 @@ function refuseSign(ctx: CanvasRenderingContext2D): void {
   ctx.moveTo(x - 15, y - 23);
   ctx.lineTo(x - 29, y - 5);
   ctx.stroke();
-  text(ctx, 'おことわり', x + 8, y - 14, 10, '#b8483e', true);
+  text(ctx, tr('signRefuse'), x + 8, y - 14, 10, '#b8483e', true, 'center', 50);
 }
 
 /** ゆきまつりの入口の背景。t は経過時間（あかりのゆらぎ・雪）。 */
@@ -336,7 +337,7 @@ export function drawCounter(ctx: CanvasRenderingContext2D, danger: number): void
   rr(ctx, 6, LINE_Y + 14, 52, 22, 4);
   ctx.fill();
   ctx.stroke();
-  text(ctx, 'うけつけ', 32, LINE_Y + 25, 11, '#b8483e', true);
+  text(ctx, tr('signDesk'), 32, LINE_Y + 25, 11, '#b8483e', true, 'center', 46);
 }
 
 /** 案内係のさくらちゃんのポーズ。idle = うろうろ、left / right = 翼で指す、no = 両翼で ✕。 */
@@ -427,22 +428,22 @@ export function drawHud(ctx: CanvasRenderingContext2D, h: HudState): void {
   ctx.fillStyle = COLOR.ink;
   ctx.fillRect(15, 12, 4, 16);
   ctx.fillRect(23, 12, 4, 16);
-  text(ctx, `${h.stage}めん`, 70, 20, 17, COLOR.pink, true);
+  text(ctx, tr('stage', { n: h.stage }), 70, 20, 17, COLOR.pink, true, 'center', 54);
   if (h.guestsLeft !== undefined) {
-    text(ctx, `のこり ${h.guestsLeft}にん`, 180, 20, 17, COLOR.ink, true);
+    text(ctx, tr('hudGuests', { n: h.guestsLeft }), 180, 20, 17, COLOR.ink, true, 'center', 150);
   } else {
     const sec = Math.ceil(h.timeLeft ?? 0);
-    text(ctx, `のこり ${sec}びょう`, 180, 20, 17, sec <= 5 ? '#ff8a8a' : COLOR.ink, true);
+    text(ctx, tr('hudTime', { n: sec }), 180, 20, 17, sec <= 5 ? '#ff8a8a' : COLOR.ink, true, 'center', 150);
   }
   text(ctx, `${h.score}`, 380, 20, 20, '#ffe38a', true, 'right');
-  text(ctx, 'てん', 384, 22, 12, COLOR.muted, false, 'left');
+  text(ctx, tr('points'), 384, 22, 12, COLOR.muted, false, 'left');
   text(ctx, `HI ${h.hiScore}`, 474, 30, 10, COLOR.muted, false, 'right');
 }
 
 export function drawFooter(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = COLOR.hud;
   ctx.fillRect(0, FIELD_BOTTOM, WIDTH, FOOTER_H);
-  text(ctx, '← とり　　↑ ゆきだるま おことわり　　けもの →', WIDTH / 2, FIELD_BOTTOM + FOOTER_H / 2, 12, COLOR.muted, true);
+  text(ctx, tr('footer'), WIDTH / 2, FIELD_BOTTOM + FOOTER_H / 2, 12, COLOR.muted, true, 'center', WIDTH - 24);
 }
 
 /** 得点のポップ。 */

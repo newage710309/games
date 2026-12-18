@@ -1,9 +1,17 @@
 import './style.css';
+import { HighScoreStore } from '@shared/highscore';
+import { translateDocument } from '@shared/i18n';
+import { setupPortalPage } from '@shared/portal';
+import { Suspender } from '@shared/suspender';
+import { i18n, t } from './i18n';
+import { platform } from './platform';
 import { HEIGHT, WIDTH } from './game/constants';
 import { Audio } from './game/audio';
 import { Game, seededRandom } from './game/game';
 import { attachInput } from './game/input';
+import { Lifecycle } from './game/lifecycle';
 import { render } from './game/render';
+import { COLOR, text } from './game/ui';
 
 const canvasEl = document.querySelector<HTMLCanvasElement>('#game');
 if (canvasEl === null) throw new Error('#game canvas が見つかりません');
@@ -29,13 +37,19 @@ function resizeBackingStore(): void {
   const scale = Math.min((cssWidth * dpr) / WIDTH, MAX_RENDER_SCALE);
   const w = Math.round(WIDTH * scale);
   const h = Math.round(HEIGHT * scale);
-  if (canvas.width !== w || canvas.height !== h) {
+  const resized = canvas.width !== w || canvas.height !== h;
+  if (resized) {
     canvas.width = w;
     canvas.height = h;
   }
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.imageSmoothingEnabled = true;
+  // 大きさを変えるとキャンバスが消える。止まっているあいだは次のフレームが来ないので、ここで描きなおす
+  if (resized) redraw?.();
 }
+
+/** 今の画面を描く（読み込み中は読み込み画面）。 */
+let redraw: (() => void) | undefined;
 
 resizeBackingStore();
 new ResizeObserver(resizeBackingStore).observe(canvas);
@@ -43,44 +57,110 @@ window.addEventListener('resize', resizeBackingStore);
 
 const audio = new Audio();
 const game = new Game(audio);
+const lifecycle = new Lifecycle(platform);
+const highScore = new HighScoreStore(platform, (score) => game.restoreHiScore(score));
+game.onHiScore = (score) => void highScore.save(score);
 
-attachInput(canvas, {
-  onTap: (x, y) => game.tap(x, y),
-  onSwipe: (dir) => game.swipe(dir),
-  onAction: (action) => {
-    if (action === 'pause') game.togglePause();
-    else if (action === 'escape') game.escape();
-    else if (action === 'mute') game.toggleMute();
+function applyLanguage(lang: string | null): void {
+  i18n.setLang(lang, platform.defaultLang);
+  translateDocument(i18n, 'docTitle', canvas, 'canvasLabel');
+}
+game.onLanguage = (lang) => {
+  applyLanguage(lang);
+  platform.saveLanguage(i18n.lang);
+};
+
+const suspender = new Suspender({
+  onSuspend: () => {
+    // 遊んでいる最中ならポーズ画面にする。復帰しても、つづけるかどうかはプレイヤーが決める
+    game.interrupt();
+    lifecycle.sync(game);
+    audio.setSuspended(true);
+    redraw?.();
+    cancelAnimationFrame(frameId);
   },
-  onAnyInput: () => audio.unlock()
+  onResume: () => {
+    audio.setSuspended(false);
+    if (started) startLoop();
+  },
+  onMute: (muted) => audio.setPlatformMuted(muted)
 });
 
-// タブが非表示になったら自動でポーズ（復帰時に一気に進まないように）。
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden && (game.phase === 'playing' || game.phase === 'ready')) game.togglePause();
-});
+/** 操作の受けつけを始める。 */
+function attach(): void {
+  attachInput(canvas, {
+    onTap: (x, y) => !suspender.suspended && game.tap(x, y),
+    onSwipe: (dir) => !suspender.suspended && game.swipe(dir),
+    onAction: (action) => {
+      if (suspender.suspended) return;
+      if (action === 'pause') game.togglePause();
+      else if (action === 'escape') game.escape();
+      else if (action === 'mute') game.toggleMute();
+    },
+    onAnyInput: () => audio.unlock()
+  });
+}
 
 if (import.meta.env.DEV) {
   // 開発時のみ、コンソールから状態を覗いたり、乱数を固定して動きを再現したりできるようにする。
   Object.assign(window, { __game: game, __seededRandom: seededRandom, __render: render });
 }
 
-let last = performance.now();
+let last = 0;
+let frameId = 0;
+/** 読み込みが済んで、ゲームが動き始めたか。 */
+let started = false;
 
 function frame(now: number): void {
   // タブ復帰などで時間が飛んでも、1 フレーム 50ms を上限にする
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
-  game.update(dt);
+  frameId = requestAnimationFrame(frame);
+  game.update(Math.max(0, dt));
   render(ctx, game);
-  requestAnimationFrame(frame);
+  lifecycle.sync(game);
 }
 
-requestAnimationFrame(frame);
+function startLoop(): void {
+  cancelAnimationFrame(frameId);
+  last = performance.now();
+  frameId = requestAnimationFrame(frame);
+}
+
+const nextFrame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => resolve()));
+
+async function boot(): Promise<void> {
+  if (platform.portal) {
+    // 言語がまだ決まっていないので、どの言語でも通じる文字だけ
+    redraw = () => {
+      ctx.fillStyle = COLOR.bg;
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+      text(ctx, 'Loading…', WIDTH / 2, HEIGHT / 2, 20, COLOR.ink, true);
+    };
+    redraw();
+  }
+  await platform.init(suspender);
+  if (platform.portal) {
+    await nextFrame();
+    platform.firstFrameReady();
+  }
+  applyLanguage(await platform.language());
+  await highScore.load();
+  redraw = () => render(ctx, game);
+  redraw();
+  attach();
+  started = true;
+  if (!suspender.suspended) startLoop();
+  await nextFrame();
+  platform.gameReady();
+}
 
 // 「ゲーム一覧」リンクは、遊んでいる最中の押しまちがいで抜けないように確認してから移動する。
 document.querySelectorAll<HTMLAnchorElement>('.to-menu').forEach((link) => {
   link.addEventListener('click', (e) => {
-    if (!window.confirm('ゲーム一覧にもどりますか？')) e.preventDefault();
+    if (!window.confirm(t('confirmMenu'))) e.preventDefault();
   });
 });
+
+if (platform.portal) setupPortalPage();
+void boot();

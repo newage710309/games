@@ -1,3 +1,4 @@
+import { platform } from '../platform';
 import { HEIGHT, WIDTH } from './constants';
 
 /** 案内の向き。up = 雪だるまを入場お断り。 */
@@ -95,9 +96,10 @@ export function attachInput(canvas: HTMLCanvasElement, handlers: InputHandlers):
     let action: Action | undefined;
     if (e.code === 'KeyP' || k === 'p') action = 'pause';
     else if (e.code === 'KeyM' || k === 'm') action = 'mute';
-    else if (k === 'escape') action = 'escape';
+    else if (k === 'escape' && platform.escapeKey) action = 'escape';
     if (action === undefined) return;
-    e.preventDefault();
+    // Esc はブラウザや配信先（全画面の解除など）の動きを止めない
+    if (action !== 'escape') e.preventDefault();
     handlers.onAnyInput();
     handlers.onAction(action);
   });

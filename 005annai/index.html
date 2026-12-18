@@ -9,9 +9,10 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="description" content="さくらちゃんの案内係 - ゆきまつりのお客さんをスワイプで会場へ案内し、変装した雪だるまを見やぶって入場お断りにする全 3 面の仕分けゲーム" />
+    <meta name="description" content="%t:docDescription%" />
     <meta name="theme-color" content="#0b1020" />
-    <title>さくらちゃんの案内係</title>
+    <title>%t:docTitle%</title>
+    <!-- @website -->
     <!-- SNS で共有したときのプレビュー（OGP） -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ja_JP" />
@@ -28,16 +29,21 @@
     <meta name="twitter:description" content="ゆきまつりのお客さんを、鳥は左・けものは右へ案内。変装してまぎれこむ雪だるまは見やぶって入場お断り！ ブラウザですぐ遊べます。" />
     <meta name="twitter:image" content="https://rapid-apps.co.jp/games/005annai/og.jpg" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>⛄</text></svg>" />
+    <!-- /@website -->
   </head>
   <body>
     <div id="app">
-      <canvas id="game" width="480" height="640" aria-label="さくらちゃんの案内係 ゲーム画面"></canvas>
+      <canvas id="game" width="480" height="640" aria-label="%t:canvasLabel%"></canvas>
+      <!-- @website -->
       <p class="hint">
-        <a class="to-menu" href="../">← ゲーム一覧</a><span class="keys"> ・
-        スワイプ / <kbd>←</kbd><kbd>→</kbd> あんない ・ <kbd>↑</kbd> おことわり ・ <kbd>P</kbd> ポーズ ・ <kbd>M</kbd> 消音</span>
+        <a class="to-menu" href="../" data-t="toMenu">← ゲーム一覧</a><span class="keys"> ・
+        <span data-t="keysSwipe">スワイプ</span> / <kbd>←</kbd><kbd>→</kbd> <span data-t="keysGuide">あんない</span> ・ <kbd>↑</kbd> <span data-t="keysRefuse">おことわり</span> ・ <kbd>P</kbd> <span data-t="keysPause">ポーズ</span> ・ <kbd>M</kbd> <span data-t="keysMute">消音</span></span>
       </p>
+      <!-- /@website -->
     </div>
     <script type="module" src="/src/main.ts"></script>
+    <!-- @website -->
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "279349ab3b5f4b4d9a902a9234199994"}'></script><!-- End Cloudflare Web Analytics -->
+    <!-- /@website -->
   </body>
 </html>

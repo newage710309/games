@@ -1,6 +1,7 @@
 // お客さん（鳥・けもの）を Canvas2D で描く。画像ファイルは使わない。
 // どれも正面向きで、(cx, cy) = 足元の中心。scale 1 で高さ 約 34px。
 
+import type { TextKey } from '../i18n';
 import { drawSakura } from './sakura';
 
 const LINE = '#4a3326';
@@ -12,16 +13,16 @@ export type AnimalKind = BirdKind | BeastKind;
 export const BIRDS: readonly BirdKind[] = ['karasu', 'yamagara', 'gojukara', 'akagera', 'shimaenaga'];
 export const BEASTS: readonly BeastKind[] = ['risu', 'momonga', 'kitsune', 'usagi'];
 
-export const ANIMAL_NAME: Record<AnimalKind, string> = {
-  karasu: 'カラス',
-  yamagara: 'ヤマガラ',
-  gojukara: 'ゴジュウカラ',
-  akagera: 'アカゲラ',
-  shimaenaga: 'シマエナガ',
-  risu: 'エゾリス',
-  momonga: 'エゾモモンガ',
-  kitsune: 'キタキツネ',
-  usagi: 'ユキウサギ'
+export const ANIMAL_NAME: Record<AnimalKind, TextKey> = {
+  karasu: 'karasu',
+  yamagara: 'yamagara',
+  gojukara: 'gojukara',
+  akagera: 'akagera',
+  shimaenaga: 'shimaenaga',
+  risu: 'risu',
+  momonga: 'momonga',
+  kitsune: 'kitsune',
+  usagi: 'usagi'
 };
 
 /** 顔つき。happy = 案内されてにっこり、puzzled = まちがえた方へ行かされて「？」。 */

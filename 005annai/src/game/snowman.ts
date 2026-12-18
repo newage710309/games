@@ -2,6 +2,8 @@
 // 雪だるま退治（003）の雪だるまと同じデザイン。(cx, cy) = 足元の中心。scale 1 で高さ 約 36px。
 // どの変装でも「にんじんの鼻」「小枝の腕」「下の段の雪玉のまるい形」のどれかが必ず見えるようにする。
 
+import type { TextKey } from '../i18n';
+
 const SNOW = {
   body: '#ffffff',
   shade: '#d5e4f2',
@@ -27,16 +29,16 @@ export type Disguise =
   | 'kigurumi'
   | 'shimaenaga';
 
-export const DISGUISE_NAME: Record<Disguise, string> = {
-  none: 'ふつうの雪だるま',
-  karasu: 'カラスのお面',
-  risu: 'リスの耳としっぽ',
-  kitsune: 'キツネのお面',
-  usagi: 'ウサギの耳',
-  sumi: '炭で黒くぬる',
-  doro: 'どろで茶色くぬる',
-  kigurumi: 'キツネの着ぐるみ',
-  shimaenaga: 'シマエナガのお面'
+export const DISGUISE_NAME: Record<Disguise, TextKey> = {
+  none: 'disguiseNone',
+  karasu: 'disguiseKarasu',
+  risu: 'disguiseRisu',
+  kitsune: 'disguiseKitsune',
+  usagi: 'disguiseUsagi',
+  sumi: 'disguiseSumi',
+  doro: 'disguiseDoro',
+  kigurumi: 'disguiseKigurumi',
+  shimaenaga: 'disguiseShimaenaga'
 };
 
 /** 見やぶる手がかり（デザイン確認用の説明）。 */

@@ -1,8 +1,10 @@
 // 面のあいだの休憩デモ（1・2 面のあと）と、エンディングのデモ。
+import { t as tr } from '../i18n';
 import { HEIGHT, WIDTH } from './constants';
 import { drawAnimal, type AnimalKind } from './guests';
 import { drawGuide } from './scene';
 import { drawSnowGuest, type Disguise } from './snowman';
+import { STAGES } from './stages';
 import { COLOR, blink, drawSnowfall, outlinedText, rr, text } from './ui';
 
 export type DemoKind = 'break1' | 'break2' | 'ending';
@@ -17,7 +19,7 @@ export function drawDemo(ctx: CanvasRenderingContext2D, kind: DemoKind, t: numbe
   if (kind === 'break1') drawBreak1(ctx, t);
   else if (kind === 'break2') drawBreak2(ctx, t);
   else drawEnding(ctx, t);
-  if (skippable && blink(t, 1)) text(ctx, 'タップで つぎへ', WIDTH / 2, HEIGHT - 22, 13, 'rgba(255,255,255,0.75)', true);
+  if (skippable && blink(t, 1)) text(ctx, tr('tapNext'), WIDTH / 2, HEIGHT - 22, 13, 'rgba(255,255,255,0.75)', true);
 }
 
 function sky(ctx: CanvasRenderingContext2D, top: string, bottom: string, ground: number): void {
@@ -46,8 +48,8 @@ function title(ctx: CanvasRenderingContext2D, main: string, sub: string, t: numb
   ctx.fillStyle = 'rgba(10,18,38,0.55)';
   rr(ctx, 50, 36, WIDTH - 100, 78, 16);
   ctx.fill();
-  text(ctx, main, WIDTH / 2, 64, 24, COLOR.ink, true);
-  text(ctx, sub, WIDTH / 2, 96, 14, COLOR.pink, true);
+  text(ctx, main, WIDTH / 2, 64, 24, COLOR.ink, true, 'center', WIDTH - 120);
+  text(ctx, sub, WIDTH / 2, 96, 14, COLOR.pink, true, 'center', WIDTH - 120);
   ctx.restore();
 }
 
@@ -82,8 +84,8 @@ function drawBreak1(ctx: CanvasRenderingContext2D, t: number): void {
   pine(ctx, 420, 300, 100);
   // 会場の門（左：空、右：森）
   for (const [x, label, color] of [
-    [110, 'そらの かいじょう', '#dff0ff'],
-    [370, 'もりの かいじょう', '#e6f4d8']
+    [110, tr('venueSky'), '#dff0ff'],
+    [370, tr('venueForest'), '#e6f4d8']
   ] as const) {
     ctx.fillStyle = '#8a6242';
     ctx.fillRect(x - 50, 230, 8, 130);
@@ -94,7 +96,7 @@ function drawBreak1(ctx: CanvasRenderingContext2D, t: number): void {
     ctx.strokeStyle = '#4a3326';
     ctx.lineWidth = 1.2;
     ctx.stroke();
-    text(ctx, label, x, 229, 13, '#3a4a6a', true);
+    text(ctx, label, x, 229, 13, '#3a4a6a', true, 'center', 110);
   }
   // お客さんがそれぞれの門へ
   const birds: AnimalKind[] = ['karasu', 'shimaenaga', 'karasu', 'shimaenaga'];
@@ -110,7 +112,7 @@ function drawBreak1(ctx: CanvasRenderingContext2D, t: number): void {
   // 手をふるさくらちゃん
   drawGuide(ctx, WIDTH / 2, 560, Math.floor(t * 2.5) % 2 ? 'left' : 'right', t, 2.8);
   drawSnowfall(ctx, t, HEIGHT);
-  title(ctx, 'おきゃくさん いっぱい！', 'つぎは 2めん：へんそうに ちゅうい！', t);
+  title(ctx, tr('break1Title'), tr('break1Next'), t);
 }
 
 /** 2 面のあと：木のかげで、雪だるまたちが変装の作戦会議。 */
@@ -131,14 +133,14 @@ function drawBreak2(ctx: CanvasRenderingContext2D, t: number): void {
     drawSnowGuest(ctx, x, 500, done ? d : 'none', { scale: 2.6, rotate: bob });
     if (!done && t > 1.2 + i * 1.1) {
       // 着がえ中の「ごそごそ」
-      outlinedText(ctx, 'ごそごそ', x, 380, 14, '#ffffff', '#2a3668');
+      outlinedText(ctx, tr('break2Rustle'), x, 380, 14, '#ffffff', '#2a3668');
     }
   }
   if (t > 5.4) {
     rr(ctx, 110, 206, 260, 44, 14);
     ctx.fillStyle = 'rgba(255,255,255,0.92)';
     ctx.fill();
-    text(ctx, 'これで バレないぞ…！', 240, 228, 17, '#3a4a6a', true);
+    text(ctx, tr('break2Say'), 240, 228, 17, '#3a4a6a', true, 'center', 240);
   }
   // 木のかげから見ているさくらちゃん
   ctx.save();
@@ -148,7 +150,7 @@ function drawBreak2(ctx: CanvasRenderingContext2D, t: number): void {
   drawGuide(ctx, 40, 560, 'shock', t, 2.6);
   ctx.restore();
   drawSnowfall(ctx, t, HEIGHT, 30);
-  title(ctx, 'ゆきだるまの さくせんかいぎ', 'つぎは 3めん：50にん さばこう！', t);
+  title(ctx, tr('break2Title'), tr('break2Next', { n: STAGES[2]!.count! }), t);
 }
 
 /** エンディング：ゆきまつりは だいせいこう！ */
@@ -187,9 +189,9 @@ function drawEnding(ctx: CanvasRenderingContext2D, t: number): void {
   const ta = ease((t - 0.6) / 0.8);
   ctx.save();
   ctx.globalAlpha = ta;
-  outlinedText(ctx, 'ゆきまつりは', WIDTH / 2, 250, 26, '#ffffff', '#2a3668');
-  outlinedText(ctx, 'だいせいこう！', WIDTH / 2, 290 + (1 - ta) * 12, 34, '#ffe38a', '#b8483e');
-  text(ctx, 'みんなを ぶじに あんないできたね！', WIDTH / 2, 342, 15, '#ffffff', true);
+  outlinedText(ctx, tr('ending1'), WIDTH / 2, 250, 26, '#ffffff', '#2a3668');
+  outlinedText(ctx, tr('ending2'), WIDTH / 2, 290 + (1 - ta) * 12, 34, '#ffe38a', '#b8483e');
+  text(ctx, tr('ending3'), WIDTH / 2, 342, 15, '#ffffff', true);
   ctx.restore();
   // 雪の広場
   ctx.fillStyle = '#f4f8fd';

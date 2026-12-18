@@ -20,8 +20,6 @@ export interface Stage {
   readonly snowChance: number;
   /** 雪だるまの変装（重み）。none = 変装なし。 */
   readonly disguises: Partial<Record<Disguise, number>>;
-  /** 面のあとに流れる休憩デモの題名（最後の面は空）。 */
-  readonly breakTitle: string;
 }
 
 export const STAGES: readonly Stage[] = [
@@ -30,16 +28,14 @@ export const STAGES: readonly Stage[] = [
     speed: [0.5, 0.75],
     animals: { karasu: 1, risu: 1, shimaenaga: 0.7 },
     snowChance: 0.22,
-    disguises: { none: 1 },
-    breakTitle: 'おきゃくさん いっぱい！'
+    disguises: { none: 1 }
   },
   {
     time: 45,
     speed: [0.7, 0.95],
     animals: { karasu: 0.8, risu: 0.8, shimaenaga: 0.6, yamagara: 1, kitsune: 1, usagi: 1 },
     snowChance: 0.26,
-    disguises: { none: 0.6, karasu: 1, risu: 1, kitsune: 1, usagi: 1 },
-    breakTitle: 'ゆきだるまの さくせんかいぎ'
+    disguises: { none: 0.6, karasu: 1, risu: 1, kitsune: 1, usagi: 1 }
   },
   {
     count: 50,
@@ -56,8 +52,7 @@ export const STAGES: readonly Stage[] = [
       momonga: 1.1
     },
     snowChance: 0.3,
-    disguises: { none: 0.3, karasu: 0.6, risu: 0.6, kitsune: 0.6, usagi: 0.6, sumi: 1, doro: 1, kigurumi: 1, shimaenaga: 1 },
-    breakTitle: ''
+    disguises: { none: 0.3, karasu: 0.6, risu: 0.6, kitsune: 0.6, usagi: 0.6, sumi: 1, doro: 1, kigurumi: 1, shimaenaga: 1 }
   }
 ];
 
