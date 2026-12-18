@@ -9,9 +9,10 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="description" content="さくらちゃんの雪玉ころがし - 雪玉に乗って坂を下り、大きく育ててふもとの雪だるまのとりでに体当たりする全 3 面のアクション" />
+    <meta name="description" content="%t:docDescription%" />
     <meta name="theme-color" content="#0b1020" />
-    <title>さくらちゃんの雪玉ころがし</title>
+    <title>%t:docTitle%</title>
+    <!-- @website -->
     <!-- SNS で共有したときのプレビュー（OGP） -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ja_JP" />
@@ -28,16 +29,21 @@
     <meta name="twitter:description" content="雪玉に乗って坂を下り、大きく育てて、ふもとの雪だるまのとりでに体当たり。全 3 面。ブラウザですぐ遊べます。" />
     <meta name="twitter:image" content="https://rapid-apps.co.jp/games/008yukidama/og.jpg" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>⛄</text></svg>" />
+    <!-- /@website -->
   </head>
   <body>
     <div id="app">
-      <canvas id="game" width="480" height="640" aria-label="さくらちゃんの雪玉ころがし ゲーム画面"></canvas>
+      <canvas id="game" width="480" height="640" aria-label="%t:canvasLabel%"></canvas>
+      <!-- @website -->
       <p class="hint">
-        <a class="to-menu" href="../">← ゲーム一覧</a><span class="keys"> ・
-        <kbd>←</kbd><kbd>→</kbd> / マウス / ドラッグ いどう ・ <kbd>P</kbd> ポーズ ・ <kbd>M</kbd> 消音</span>
+        <a class="to-menu" href="../" data-t="toMenu">← ゲーム一覧</a><span class="keys"> ・
+        <kbd>←</kbd><kbd>→</kbd> / <span data-t="keysMove">マウス / ドラッグ いどう</span> ・ <kbd>P</kbd> <span data-t="keysPause">ポーズ</span> ・ <kbd>M</kbd> <span data-t="keysMute">消音</span></span>
       </p>
+      <!-- /@website -->
     </div>
     <script type="module" src="/src/main.ts"></script>
+    <!-- @website -->
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "279349ab3b5f4b4d9a902a9234199994"}'></script><!-- End Cloudflare Web Analytics -->
+    <!-- /@website -->
   </body>
 </html>

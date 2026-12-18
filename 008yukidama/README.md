@@ -87,11 +87,22 @@
 ```bash
 npm install
 npm run dev        # http://localhost:5173/
-npm run build      # dist/ に出力（base: './' なのでサブパス配信でもそのまま動く）
+npm run build      # dist/ に自社サイト版を出力（base: './' なのでサブパス配信でもそのまま動く）
 ```
 
+- 日本語・英語に対応（`src/i18n/`）。CrazyGames・YouTube Playables・Playgama 用の ZIP は、1 つ上のフォルダで `node build.mjs 008yukidama`（くわしくは [shared/README.md](../shared/README.md)）。
+  共通部品の `../shared` を使うので、このフォルダだけではビルドできない。
 - `design.html`（開発時だけ）：場面ごとの画面と、雪玉・障害物・とりで・背景の一覧。
 - 開発時はコンソールから `__game`（状態）、`__seededRandom`（乱数の固定）、`__render` を使える。
   自動プレイは `const { SKILLS, playOnce } = await import('/src/game/bot.ts')` を読みこんで、
   `playOnce(new (__game.constructor)({ play() {}, muted: false, toggleMute() {} }, __seededRandom(1)), SKILLS['ふつう'], __seededRandom(2))`。
-  （ハイスコアが localStorage に保存されるので、測ったあとは `localStorage.removeItem('sakura-yukidama.highscore.v1')` で消す）
+  （こうして作ったゲームのハイスコアは保存されない）
+
+## CrazyGames 申請用の動画
+
+`008yukidama/` で `node tools/crazygames-video.mjs`（横長だけなら末尾に `landscape`、縦長だけなら `portrait`）。
+英語版の横長（1920×1080）と縦長（1080×1620）を、無音・60fps で `../release/crazygames/` に書き出し、ffprobe などで仕様を検査する。
+
+- ffmpeg と Chrome（か Edge）が必要。冒頭 0.5 秒のカバー画像は、同じフォルダの `Sakura-landscape.jpg` と `Sakura-portrait.jpg`。
+- 種を決めた自動プレイを 1/60 秒ずつ進めて描くので、何度でも同じ映像になる。使う場面は `crazygames-video.mjs` の `RUN` で決める。
+- 画面の形の差しかえは `tools/crazygames-video-build.mjs` が読みこむときにだけ行い、`src/` は変えない。`src/` が変わって差しかえ先が合わなくなると、エラーで止まる。難しさや配置を変えたら、場面を選びなおす。

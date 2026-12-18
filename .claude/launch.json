@@ -2,6 +2,16 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "portal-preview",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "shared/tools/serve.mjs",
+        "008yukidama",
+        "5200"
+      ],
+      "port": 5200
+    },
+    {
       "name": "sakura-parkgolf",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

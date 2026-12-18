@@ -1,4 +1,5 @@
 // ふもとの雪だるまのとりで。damage に応じてブロックが飛び散って崩れる。
+import { t as tr } from '../i18n';
 import { drawSnowGuest } from './snowman';
 import { hash, rr, text } from './ui';
 
@@ -142,7 +143,7 @@ export function drawFort(ctx: CanvasRenderingContext2D, fort: FortLook): void {
     rr(ctx, x - 62, top + 26, 124, 44, 8);
     ctx.fill();
     ctx.stroke();
-    text(ctx, 'もくひょう', x, top + 38, 11, '#7a5536', true);
+    text(ctx, tr('goal'), x, top + 38, 11, '#7a5536', true);
     text(ctx, `${goal}cm`, x, top + 56, 19, '#b8483e', true);
   }
   for (const d of flying) d();

@@ -117,8 +117,13 @@ export class Audio {
   private ctx: AudioContext | null = null;
   /** 音はここに繋ぐ。destination には直接繋がない。 */
   private bus: AudioNode | null = null;
+  private master: GainNode | null = null;
   private noise: AudioBuffer | null = null;
+  /** プレイヤーが選んだ消音。 */
   muted = false;
+  /** 配信先の消音。こちらが優先で、ゲーム内の設定では解除できない。 */
+  private platformMuted = false;
+  private suspended = false;
 
   /** ユーザー操作のタイミングで呼ぶ（自動再生ポリシー対策）。 */
   unlock(): void {
@@ -136,13 +141,30 @@ export class Audio {
         return;
       }
     }
-    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    this.wake();
+  }
+
+  private wake(): void {
+    if (this.ctx !== null && this.ctx.state !== 'running' && !this.suspended) void this.ctx.resume().catch(() => {});
+  }
+
+  /** 止まっているあいだは鳴っている途中の音も止める。 */
+  setSuspended(suspended: boolean): void {
+    this.suspended = suspended;
+    if (suspended) void this.ctx?.suspend().catch(() => {});
+    else this.wake();
+  }
+
+  setPlatformMuted(muted: boolean): void {
+    this.platformMuted = muted;
+    if (this.master !== null) this.master.gain.value = muted ? 0 : masterGain();
   }
 
   /** マスター音量 → リミッター → 出力。音が重なってもクリップしない。 */
   private buildBus(ctx: AudioContext): AudioNode {
     const master = ctx.createGain();
-    master.gain.value = masterGain();
+    master.gain.value = this.platformMuted ? 0 : masterGain();
+    this.master = master;
     const limiter = ctx.createDynamicsCompressor();
     limiter.threshold.value = -10;
     limiter.knee.value = 0;
@@ -169,7 +191,7 @@ export class Audio {
   play(name: SoundName, pitch = 1): void {
     const ctx = this.ctx;
     const bus = this.bus;
-    if (this.muted || ctx === null || bus === null || ctx.state !== 'running') return;
+    if (this.muted || this.platformMuted || ctx === null || bus === null || ctx.state !== 'running') return;
 
     let at = ctx.currentTime;
     for (const tone of TONES[name]) {

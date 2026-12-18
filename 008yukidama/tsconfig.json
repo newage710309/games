@@ -12,8 +12,10 @@
     "exactOptionalPropertyTypes": false,
     "isolatedModules": true,
     "types": ["vite/client"],
+    "resolveJsonModule": true,
+    "paths": { "@platform": ["../shared/platform/website.ts"], "@shared/*": ["../shared/*"] },
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src"]
+  "include": ["src", "../shared/**/*.ts"]
 }

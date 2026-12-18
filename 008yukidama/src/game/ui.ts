@@ -59,9 +59,12 @@ export function outlinedText(
   y: number,
   size: number,
   color: string,
-  outline = '#1a2b4a'
+  outline = '#1a2b4a',
+  maxWidth = Infinity
 ): void {
   ctx.font = `bold ${size}px ${FONT}`;
+  const w = ctx.measureText(s).width;
+  if (w > maxWidth) ctx.font = `bold ${(size * maxWidth) / w}px ${FONT}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';

@@ -1,3 +1,4 @@
+import { i18n, t as tr } from '../i18n';
 import type { Audio } from './audio';
 import { WIDTH } from './constants';
 import { buildCourse, ridgeHalf, type Course, type Prop, type Rand } from './course';
@@ -28,7 +29,8 @@ import {
   zoomOf,
   type Stage
 } from './stages';
-import { loadHighScore, saveHighScore } from './storage';
+import { platform } from '../platform';
+import { LANG_BUTTONS } from './title';
 
 export type { Rand } from './course';
 
@@ -67,7 +69,8 @@ export const PAUSE_BUTTON: Button = { x: 4, y: 4, w: 34, h: 32 };
 export const PAUSE_MENU = {
   resume: { x: 140, y: 250, w: 200, h: 48 },
   sound: { x: 140, y: 312, w: 200, h: 48 },
-  title: { x: 140, y: 374, w: 200, h: 48 }
+  // 「おと」を出さない配信先では、すき間をつめる
+  title: { x: 140, y: platform.muteControl ? 374 : 312, w: 200, h: 48 }
 } as const;
 
 export const READY_TIME = 2.4;
@@ -136,7 +139,7 @@ export class Game {
   time = 0;
   stageIndex = 0;
   score = 0;
-  hiScore = loadHighScore();
+  hiScore = 0;
   newHiScore = false;
   pausedFrom: Phase = 'playing';
   missReason: MissReason = 'small';
@@ -202,6 +205,11 @@ export class Game {
   moodEyes: 'dot' | 'happy' | 'shock' = 'dot';
   private moodT = 0;
 
+  /** 自己ベストが変わったとき（保存用）。 */
+  onHiScore: (score: number) => void = () => {};
+  /** タイトルで言語を選んだとき。 */
+  onLanguage: (lang: string) => void = () => {};
+
   constructor(
     private readonly audio: Pick<Audio, 'play' | 'muted' | 'toggleMute'>,
     private rand: Rand = Math.random
@@ -229,6 +237,11 @@ export class Game {
     this.rand = rand;
   }
 
+  /** 配信先に保存されていた記録を反映する（遊び始めたあとに届くこともある）。 */
+  restoreHiScore(score: number): void {
+    this.hiScore = Math.max(this.hiScore, score);
+  }
+
   private setPhase(phase: Phase): void {
     this.phase = phase;
     this.phaseTime = 0;
@@ -239,9 +252,13 @@ export class Game {
   tap(x: number | null, y: number | null): void {
     const onCanvas = x !== null && y !== null;
     switch (this.phase) {
-      case 'title':
-        if (this.phaseTime > 0.3) this.start();
+      case 'title': {
+        const choice = onCanvas && platform.languageSwitch ? LANG_BUTTONS.find((b) => hit(b, x, y)) : undefined;
+        if (choice !== undefined) {
+          if (choice.lang !== i18n.lang) this.onLanguage(choice.lang);
+        } else if (this.phaseTime > 0.3) this.start();
         break;
+      }
       case 'ready':
       case 'playing':
       case 'charge':
@@ -250,7 +267,7 @@ export class Game {
       case 'paused':
         if (!onCanvas) break;
         if (hit(PAUSE_MENU.resume, x, y) || hit(PAUSE_BUTTON, x, y)) this.togglePause();
-        else if (hit(PAUSE_MENU.sound, x, y)) this.toggleMute();
+        else if (platform.muteControl && hit(PAUSE_MENU.sound, x, y)) this.toggleMute();
         else if (hit(PAUSE_MENU.title, x, y)) this.toTitle();
         break;
       case 'stageClear':
@@ -300,6 +317,11 @@ export class Game {
     this.target = x;
   }
 
+  /** タブが隠れた・配信先に止められたとき。遊んでいる最中ならポーズ画面にして、復帰しても勝手に再開しない。 */
+  interrupt(): void {
+    if (this.phase === 'playing' || this.phase === 'ready' || this.phase === 'charge') this.togglePause();
+  }
+
   togglePause(): void {
     if (this.phase === 'playing' || this.phase === 'ready' || this.phase === 'charge') {
       this.pausedFrom = this.phase;
@@ -317,6 +339,7 @@ export class Game {
   }
 
   toggleMute(): void {
+    if (!platform.muteControl) return;
     this.audio.toggleMute();
     this.audio.play('select');
   }
@@ -399,7 +422,7 @@ export class Game {
     if (this.score > this.hiScore) {
       this.hiScore = this.score;
       this.newHiScore = true;
-      saveHighScore(this.score);
+      this.onHiScore(this.score);
     }
   }
 
@@ -568,7 +591,7 @@ export class Game {
       this.cm += p.amount * take;
       if (first) {
         this.audio.play('drift');
-        this.pops.push({ text: 'ふかふか！', x: this.x, y: this.y - r, t: 0, color: '#4f9fe0' });
+        this.pops.push({ text: tr('popDrift'), x: this.x, y: this.y - r, t: 0, color: '#4f9fe0' });
       }
     }
   }
@@ -640,7 +663,7 @@ export class Game {
     this.shrinking = true;
     this.setEyes('shock', 1.1);
     this.bursts.push({ x: this.x, y: this.y, r: this.r, t: 0, dur: 0.75, seed: this.burstSeed++, n: 24 });
-    this.pops.push({ text: 'かけた！', x: this.x, y: this.y - this.r - 40, t: 0, color: '#d9534f' });
+    this.pops.push({ text: tr('popChip'), x: this.x, y: this.y - this.r - 40, t: 0, color: '#d9534f' });
     // 刺さっていたものも、いくつか落ちる
     this.stuck = this.stuck.filter(() => this.rand() > 0.2);
     this.audio.play('chip');

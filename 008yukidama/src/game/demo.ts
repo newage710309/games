@@ -1,11 +1,12 @@
 // 面のあいだの休憩デモ（1・2 面のあと）と、エンディングのデモ。
+import { i18n, t as tr } from '../i18n';
 import { HEIGHT, WIDTH } from './constants';
 import { drawPine } from './props';
 import { drawSakura } from './sakura';
 import { drawRider, drawSnowball } from './snowball';
 import { drawSnowGuest } from './snowman';
 import { stuckOf } from './title';
-import { COLOR, blink, drawSnowfall, outlinedText, rr, text } from './ui';
+import { COLOR, FONT, blink, drawSnowfall, outlinedText, rr, text } from './ui';
 
 export type DemoKind = 'break1' | 'break2' | 'ending';
 
@@ -19,7 +20,7 @@ export function drawDemo(ctx: CanvasRenderingContext2D, kind: DemoKind, t: numbe
   if (kind === 'break1') drawBreak1(ctx, t);
   else if (kind === 'break2') drawBreak2(ctx, t);
   else drawEnding(ctx, t);
-  if (skippable && blink(t, 1)) text(ctx, 'タップで つぎへ', WIDTH / 2, HEIGHT - 22, 13, 'rgba(40,60,100,0.85)', true);
+  if (skippable && blink(t, 1)) text(ctx, tr('tapNext'), WIDTH / 2, HEIGHT - 22, 13, 'rgba(40,60,100,0.85)', true);
 }
 
 function sky(ctx: CanvasRenderingContext2D, top: string, bottom: string, ground: number): void {
@@ -57,8 +58,9 @@ function title(ctx: CanvasRenderingContext2D, main: string, sub: string, t: numb
 function say(ctx: CanvasRenderingContext2D, s: string, x: number, y: number, tx: number, ty: number, alpha = 1, size = 15): void {
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.font = `bold ${size}px sans-serif`;
-  const w = Math.max(70, s.length * size * 0.98 + 26);
+  // 日本語は全角なので文字数で、ほかの言語は実際の幅で決める
+  ctx.font = `bold ${size}px ${FONT}`;
+  const w = Math.max(70, (i18n.lang === 'ja' ? s.length * size * 0.98 : ctx.measureText(s).width) + 26);
   const h = size + 20;
   ctx.fillStyle = 'rgba(255,255,255,0.96)';
   ctx.strokeStyle = '#5b7390';
@@ -176,10 +178,10 @@ function drawBreak1(ctx: CanvasRenderingContext2D, t: number): void {
     drawSnowGuest(ctx, x + run, y - Math.abs(panic) * 10, 'none', { scale: s, rotate: panic * 0.13, sweat: true });
   }
   const lines: [string, number, number, number, number][] = [
-    ['おおきいのが くるぞ！', 150, 268, 170, 300],
-    ['とりでが こわれた！', 340, 232, 312, 290],
-    ['どうする！？', 90, 366, 100, 396],
-    ['もっと 門を せまく！', 330, 590, 380, 530]
+    [tr('break1Say1'), 150, 268, 170, 300],
+    [tr('break1Say2'), 340, 232, 312, 290],
+    [tr('break1Say3'), 90, 366, 100, 396],
+    [tr('break1Say4'), 330, 590, 380, 530]
   ];
   for (const [i, [s, x, y, tx, ty]] of lines.entries()) {
     const a = ease((t - 0.6 - i * 1.1) / 0.3);
@@ -188,7 +190,7 @@ function drawBreak1(ctx: CanvasRenderingContext2D, t: number): void {
   // 木のかげから見ているさくらちゃん
   drawSakura(ctx, 240, 560 + Math.sin(t * 4) * 2, { scale: 2, eyes: 'happy', gaze: 0 });
   drawSnowfall(ctx, t, HEIGHT, 26);
-  title(ctx, 'ゆきだるまたちの さくせんかいぎ', 'つぎは 2めん：ほそい谷', t);
+  title(ctx, tr('break1Title'), tr('break1Next'), t);
 }
 
 /** 2 面のあと：大きな雪だるまの大将が登場。 */
@@ -212,12 +214,12 @@ function drawBreak2(ctx: CanvasRenderingContext2D, t: number): void {
     drawSnowGuest(ctx, x, 570, 'none', { scale: 2.3, rotate: bob });
   }
   const a = ease((t - 3) / 0.4);
-  if (a > 0) say(ctx, 'わしが たいしょうじゃ！', 240, 206, 240, 262, a, 17);
+  if (a > 0) say(ctx, tr('break2Say1'), 240, 206, 240, 262, a, 17);
   const b = ease((t - 4.8) / 0.4);
-  if (b > 0) say(ctx, 'とりでは ゆずらんぞ！', 240, 158, 240, 188, b, 17);
+  if (b > 0) say(ctx, tr('break2Say2'), 240, 158, 240, 188, b, 17);
   drawSakura(ctx, 44, 590, { scale: 2.1, eyes: 'shock', gaze: 1 });
   drawSnowfall(ctx, t, HEIGHT, 44);
-  title(ctx, 'たいしょうが あらわれた！', 'つぎは 3めん：ふぶきの山', t);
+  title(ctx, tr('break2Title'), tr('break2Next'), t);
 }
 
 /**
@@ -274,7 +276,7 @@ function drawEnding(ctx: CanvasRenderingContext2D, t: number): void {
   }
 
   const a = ease((t - 1.2) / 0.4) * (1 - ease((t - 4.6) / 0.3));
-  if (a > 0) say(ctx, 'もうしません…', 240, 210, 240, 268, a, 22);
+  if (a > 0) say(ctx, tr('endingSay'), 240, 210, 240, 268, a, 22);
 
   const b = ease((t - 9) / 0.6);
   if (b > 0) {
@@ -283,8 +285,8 @@ function drawEnding(ctx: CanvasRenderingContext2D, t: number): void {
     ctx.fillStyle = 'rgba(10,18,38,0.7)';
     rr(ctx, 24, 18, WIDTH - 48, 74, 14);
     ctx.fill();
-    outlinedText(ctx, 'しじょう さいだいの', WIDTH / 2, 40, 19, '#ffffff', '#2a3668');
-    outlinedText(ctx, 'ゆきだるまが できちゃった！', WIDTH / 2, 68, 24, '#ffe38a', '#b8483e');
+    outlinedText(ctx, tr('ending1'), WIDTH / 2, 40, 19, '#ffffff', '#2a3668');
+    outlinedText(ctx, tr('ending2'), WIDTH / 2, 68, 24, '#ffe38a', '#b8483e');
     ctx.restore();
   }
   drawSnowfall(ctx, t, HEIGHT, 22);

@@ -1,4 +1,6 @@
+import { t as tr, type TextKey } from '../i18n';
 import { HEIGHT, HUD_H, WIDTH } from './constants';
+import { platform } from '../platform';
 import { drawDemo } from './demo';
 import { isTouchDevice } from './device';
 import { PAUSE_MENU, READY_TIME, type Button, type Game } from './game';
@@ -34,7 +36,7 @@ export function render(ctx: CanvasRenderingContext2D, game: Game): void {
   const phase = game.phase === 'paused' ? game.pausedFrom : game.phase;
   if (phase === 'ready') drawReady(ctx, game);
   if (phase === 'impact' && game.stars === 0) {
-    outlinedText(ctx, 'びくともしない…！', WIDTH / 2, 300, 30, '#ffffff', '#b8483e');
+    outlinedText(ctx, tr('fortHolds'), WIDTH / 2, 300, 30, '#ffffff', '#b8483e');
   }
   if (phase === 'stageClear') drawStageClear(ctx, game);
   if (game.phase === 'gameover') drawGameOver(ctx, game);
@@ -119,24 +121,26 @@ function banner(ctx: CanvasRenderingContext2D, y: number, h: number): void {
   ctx.fillRect(0, y, WIDTH, h);
 }
 
-const HINTS: [string, string][] = [
-  ['小さいものは まきこめる', '赤い「！」や 岩に ぶつかると かける'],
-  ['門は 看板より大きいと とおれない', '日なたを通ると とけて 小さくなる'],
-  ['氷は すべって 雪が つかない', 'ふぶきで さきが みえにくい']
+const HINTS: [TextKey, TextKey][] = [
+  ['hint1a', 'hint1b'],
+  ['hint2a', 'hint2b'],
+  ['hint3a', 'hint3b']
 ];
+
+const STAGE_NAMES: TextKey[] = ['stageName1', 'stageName2', 'stageName3'];
 
 function drawReady(ctx: CanvasRenderingContext2D, game: Game): void {
   const t = game.phaseTime;
   const [h1, h2] = HINTS[game.stageIndex]!;
   banner(ctx, 300, 180);
-  text(ctx, `${game.stageIndex + 1}めん ${game.stage.name}`, WIDTH / 2, 330, 26, COLOR.ink, true);
-  text(ctx, `もくひょう ${game.stage.goal}cm まで そだてて とりでへ！`, WIDTH / 2, 364, 15, '#ffe38a', true);
-  text(ctx, h1, WIDTH / 2, 392, 13, COLOR.ink, true);
-  text(ctx, h2, WIDTH / 2, 412, 13, COLOR.ink, true);
-  text(ctx, t < READY_TIME - 0.8 ? 'よーい…' : 'はじめ！', WIDTH / 2, 448, 20, COLOR.pink, true);
+  text(ctx, tr('readyTitle', { n: game.stageIndex + 1, name: tr(STAGE_NAMES[game.stageIndex]!) }), WIDTH / 2, 330, 26, COLOR.ink, true);
+  text(ctx, tr('readyGoal', { cm: game.stage.goal }), WIDTH / 2, 364, 15, '#ffe38a', true);
+  text(ctx, tr(h1), WIDTH / 2, 392, 13, COLOR.ink, true);
+  text(ctx, tr(h2), WIDTH / 2, 412, 13, COLOR.ink, true);
+  text(ctx, t < READY_TIME - 0.8 ? tr('ready') : tr('go'), WIDTH / 2, 448, 20, COLOR.pink, true);
   if (game.stageIndex === 0) {
     banner(ctx, 490, 36);
-    text(ctx, isTouchDevice() ? 'どこでも 左右に ドラッグ で うごかす' : '← → か マウス で うごかす', WIDTH / 2, 508, 14, COLOR.ink, true);
+    text(ctx, isTouchDevice() ? tr('howTouch') : tr('howPc'), WIDTH / 2, 508, 14, COLOR.ink, true);
   }
 }
 
@@ -158,12 +162,12 @@ function drawStars(ctx: CanvasRenderingContext2D, x: number, y: number, n: numbe
 function drawStageClear(ctx: CanvasRenderingContext2D, game: Game): void {
   // くずれたとりでが見えるように、画面の下に出す
   banner(ctx, 366, 214);
-  outlinedText(ctx, `${game.stageIndex + 1}めん クリア！`, WIDTH / 2, 400, 28, '#fff4c2', '#5a3a1e');
+  outlinedText(ctx, tr('stageClear', { n: game.stageIndex + 1 }), WIDTH / 2, 400, 28, '#fff4c2', '#5a3a1e');
   drawStars(ctx, WIDTH / 2, 446, game.stars);
-  text(ctx, `とりでに ついた大きさ ${Math.floor(game.arrivedCm)}cm … ${game.sizeBonus.toLocaleString('en-US')}てん`, WIDTH / 2, 488, 13, COLOR.ink, true);
-  text(ctx, `めんクリア ${game.stageBonus}てん`, WIDTH / 2, 510, 13, COLOR.ink, true);
-  text(ctx, game.noMissBonus > 0 ? `いちども かけなかった！ ${game.noMissBonus.toLocaleString('en-US')}てん` : `かけた かいすう ${game.chips}かい`, WIDTH / 2, 532, 13, game.noMissBonus > 0 ? '#ffe38a' : COLOR.muted, true);
-  if (game.phaseTime > 1.2 && blink(game.phaseTime)) text(ctx, 'タップで つぎへ', WIDTH / 2, 560, 12, COLOR.muted, true);
+  text(ctx, tr('clearSize', { cm: Math.floor(game.arrivedCm), points: game.sizeBonus.toLocaleString('en-US') }), WIDTH / 2, 488, 13, COLOR.ink, true);
+  text(ctx, tr('clearBonus', { points: game.stageBonus }), WIDTH / 2, 510, 13, COLOR.ink, true);
+  text(ctx, game.noMissBonus > 0 ? tr('clearNoMiss', { points: game.noMissBonus.toLocaleString('en-US') }) : tr('clearChips', { n: game.chips }), WIDTH / 2, 532, 13, game.noMissBonus > 0 ? '#ffe38a' : COLOR.muted, true);
+  if (game.phaseTime > 1.2 && blink(game.phaseTime)) text(ctx, tr('tapNext'), WIDTH / 2, 560, 12, COLOR.muted, true);
 }
 
 function panel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
@@ -180,23 +184,23 @@ function drawGameOver(ctx: CanvasRenderingContext2D, game: Game): void {
   ctx.fillRect(0, HUD_H, WIDTH, HEIGHT - HUD_H);
   panel(ctx, 40, 240, 400, 280);
   const small = game.missReason === 'small';
-  outlinedText(ctx, small ? 'ころげおちちゃった…' : 'はじき かえされた…', WIDTH / 2, 278, 26, '#ffffff', '#b8483e');
+  outlinedText(ctx, small ? tr('overSmall') : tr('overBounced'), WIDTH / 2, 278, 26, '#ffffff', '#b8483e');
   text(
     ctx,
     small
-      ? `${game.stageIndex + 1}めん ・ とりでまで あと ${game.left}m`
-      : `${game.stageIndex + 1}めん ・ ${Math.floor(game.arrivedCm)}cm（もくひょう ${game.stage.goal}cm）`,
+      ? tr('overLeft', { n: game.stageIndex + 1, m: game.left })
+      : tr('overSize', { n: game.stageIndex + 1, cm: Math.floor(game.arrivedCm), goal: game.stage.goal }),
     WIDTH / 2,
     318,
     14,
     COLOR.ink,
     true
   );
-  text(ctx, small ? '10cm より 小さくなると おちちゃうよ' : 'もくひょうまで そだててから ぶつかろう', WIDTH / 2, 342, 12, COLOR.muted, true);
-  text(ctx, 'てんすう', WIDTH / 2, 374, 12, COLOR.muted, true);
+  text(ctx, small ? tr('overSmallTip') : tr('overBouncedTip'), WIDTH / 2, 342, 12, COLOR.muted, true);
+  text(ctx, tr('score'), WIDTH / 2, 374, 12, COLOR.muted, true);
   text(ctx, game.score.toLocaleString('en-US'), WIDTH / 2, 406, 32, COLOR.ink, true);
-  if (game.newHiScore) text(ctx, 'ハイスコア こうしん！', WIDTH / 2, 444, 15, '#ffd84a', true);
-  if (game.phaseTime > 1.2 && blink(game.phaseTime)) text(ctx, 'タップで タイトルへ', WIDTH / 2, 490, 14, COLOR.muted, true);
+  if (game.newHiScore) text(ctx, tr('newHiScore'), WIDTH / 2, 444, 15, '#ffd84a', true);
+  if (game.phaseTime > 1.2 && blink(game.phaseTime)) text(ctx, tr('tapTitle'), WIDTH / 2, 490, 14, COLOR.muted, true);
 }
 
 function drawResult(ctx: CanvasRenderingContext2D, game: Game): void {
@@ -206,21 +210,21 @@ function drawResult(ctx: CanvasRenderingContext2D, game: Game): void {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
   panel(ctx, 50, 80, 380, 460);
-  text(ctx, 'けっか', WIDTH / 2, 112, 16, COLOR.muted, true);
-  outlinedText(ctx, 'ぜんぶ クリア！', WIDTH / 2, 150, 28, '#ffd84a', '#5a3a1e');
+  text(ctx, tr('result'), WIDTH / 2, 112, 16, COLOR.muted, true);
+  outlinedText(ctx, tr('allClear'), WIDTH / 2, 150, 28, '#ffd84a', '#5a3a1e');
   drawSakura(ctx, WIDTH / 2, 216, { scale: 2.4, eyes: 'happy' });
   for (const [i, n] of game.starLog.entries()) {
     const y = 288 + i * 34;
-    text(ctx, `${i + 1}めん`, WIDTH / 2 - 92, y, 15, COLOR.ink, true);
+    text(ctx, tr('stage', { n: i + 1 }), WIDTH / 2 - 92, y, 15, COLOR.ink, true);
     drawStars(ctx, WIDTH / 2 + 34, y + 1, n, 11);
   }
-  text(ctx, 'てんすう', WIDTH / 2, 402, 12, COLOR.muted, true);
+  text(ctx, tr('score'), WIDTH / 2, 402, 12, COLOR.muted, true);
   text(ctx, game.score.toLocaleString('en-US'), WIDTH / 2, 432, 36, COLOR.ink, true);
-  text(ctx, `まきこんだ もの ${game.eaten}こ`, WIDTH / 2, 468, 14, COLOR.ink, true);
-  if (game.newHiScore) text(ctx, 'ハイスコア こうしん！', WIDTH / 2, 494, 15, '#ffd84a', true);
+  text(ctx, tr('eaten', { n: game.eaten }), WIDTH / 2, 468, 14, COLOR.ink, true);
+  if (game.newHiScore) text(ctx, tr('newHiScore'), WIDTH / 2, 494, 15, '#ffd84a', true);
   text(ctx, `HI ${game.hiScore.toLocaleString('en-US')}`, WIDTH / 2, 520, 12, COLOR.muted, true);
   if (game.phaseTime > 1.2 && blink(game.phaseTime)) {
-    text(ctx, 'タップで タイトルへ', WIDTH / 2, 576, 15, COLOR.ink, true);
+    text(ctx, tr('tapTitle'), WIDTH / 2, 576, 15, COLOR.ink, true);
   }
 }
 
@@ -237,8 +241,8 @@ function button(ctx: CanvasRenderingContext2D, b: Button, label: string, primary
 function drawPaused(ctx: CanvasRenderingContext2D, game: Game): void {
   ctx.fillStyle = 'rgba(8,12,26,0.7)';
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  text(ctx, 'ポーズ', WIDTH / 2, 206, 28, COLOR.ink, true);
-  button(ctx, PAUSE_MENU.resume, 'つづける', true);
-  button(ctx, PAUSE_MENU.sound, game.muted ? 'おと：OFF' : 'おと：ON');
-  button(ctx, PAUSE_MENU.title, 'タイトルへ');
+  text(ctx, tr('paused'), WIDTH / 2, 206, 28, COLOR.ink, true);
+  button(ctx, PAUSE_MENU.resume, tr('resume'), true);
+  if (platform.muteControl) button(ctx, PAUSE_MENU.sound, tr(game.muted ? 'soundOff' : 'soundOn'));
+  button(ctx, PAUSE_MENU.title, tr('toTitle'));
 }

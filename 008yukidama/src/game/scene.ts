@@ -1,4 +1,5 @@
 // 雪の坂（面ごとの背景）・カメラ・情報欄を描く。
+import { t as tr } from '../i18n';
 import { BALL_SCREEN_Y, GAUGE_H, HEIGHT, HUD_H, WIDTH } from './constants';
 import { drawFort, type FortLook } from './fort';
 import {
@@ -323,12 +324,12 @@ export function drawHud(ctx: CanvasRenderingContext2D, h: HudState): void {
   ctx.fillStyle = COLOR.hud;
   ctx.fillRect(0, 0, WIDTH, HUD_H);
   text(ctx, '❚❚', 21, HUD_H / 2 + 1, 15, COLOR.muted, true);
-  text(ctx, `${h.stage}めん`, 66, HUD_H / 2, 16, COLOR.ink, true);
-  text(ctx, 'とりでまで', 146, 12, 10, COLOR.muted, true);
+  text(ctx, tr('stage', { n: h.stage }), 66, HUD_H / 2, 16, COLOR.ink, true);
+  text(ctx, tr('hudLeft'), 146, 12, 10, COLOR.muted, true);
   text(ctx, `${h.left}m`, 146, 27, 15, '#8fd0ff', true);
-  text(ctx, 'てんすう', 270, 12, 10, COLOR.muted, true);
+  text(ctx, tr('score'), 270, 12, 10, COLOR.muted, true);
   text(ctx, h.score.toLocaleString('en-US'), 270, 27, 15, COLOR.ink, true);
-  text(ctx, 'ハイスコア', 400, 12, 10, COLOR.muted, true);
+  text(ctx, tr('hiScore'), 400, 12, 10, COLOR.muted, true);
   text(ctx, h.hiScore.toLocaleString('en-US'), 400, 27, 15, COLOR.muted, true);
 
   // 大きさの欄
@@ -351,7 +352,7 @@ export function drawHud(ctx: CanvasRenderingContext2D, h: HudState): void {
   ctx.fillStyle = reached ? '#ffd84a' : '#8fd0ff';
   rr(ctx, bx, by, Math.max(bh, px(h.cm) - bx), bh, 4.5);
   ctx.fill();
-  text(ctx, `もくひょう ${h.goal}cm`, bx, y + 13, 12, reached ? '#ffe38a' : COLOR.ink, true, 'left');
+  text(ctx, tr('goalCm', { cm: h.goal }), bx, y + 13, 12, reached ? '#ffe38a' : COLOR.ink, true, 'left');
   for (const [mul, n] of [
     [1, 1],
     [1.5, 2],

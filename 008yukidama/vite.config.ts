@@ -1,11 +1,6 @@
 import { defineConfig } from 'vite';
+// @ts-expect-error 型のない共通設定（shared/tools/vite.mjs）
+import { gameConfig } from '../shared/tools/vite.mjs';
 
-// base: './' -> GitHub Pages などのサブパス配信でもそのまま動く
-export default defineConfig({
-  base: './',
-  build: {
-    target: 'es2020',
-    outDir: 'dist',
-    assetsDir: 'assets'
-  }
-});
+// 配信先は環境変数 GAME_TARGET で切りかえる（なければ自社サイト）
+export default defineConfig(gameConfig(import.meta.dirname));

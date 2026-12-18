@@ -6,7 +6,6 @@ export type Theme = 'forest' | 'valley' | 'blizzard';
 export type SectionKind = 'open' | 'branch' | 'ice';
 
 export interface Stage {
-  name: string;
   theme: Theme;
   /** 目標の大きさ（cm）。 */
   goal: number;
@@ -44,7 +43,6 @@ export interface Stage {
 
 export const STAGES: Stage[] = [
   {
-    name: 'ふもとの林',
     theme: 'forest',
     goal: 100,
     length: 12800,
@@ -64,7 +62,6 @@ export const STAGES: Stage[] = [
     blizzard: 0
   },
   {
-    name: 'ほそい谷',
     theme: 'valley',
     goal: 200,
     length: 18000,
@@ -84,7 +81,6 @@ export const STAGES: Stage[] = [
     blizzard: 0
   },
   {
-    name: 'ふぶきの山',
     theme: 'blizzard',
     goal: 300,
     length: 23500,

@@ -1,3 +1,4 @@
+import { platform } from '../platform';
 import { HEIGHT, WIDTH } from './constants';
 
 export type Action = 'pause' | 'mute' | 'escape';
@@ -87,7 +88,8 @@ export function attachInput(canvas: HTMLCanvasElement, handlers: InputHandlers):
     const k = e.key.toLowerCase();
     const code = e.code;
     const press = (): void => {
-      e.preventDefault();
+      // Esc はブラウザや配信先（全画面の解除など）の動きを止めない
+      if (k !== 'escape') e.preventDefault();
       handlers.onAnyInput();
     };
     if (k === 'arrowleft' || code === 'KeyA' || k === 'a') {
@@ -114,7 +116,7 @@ export function attachInput(canvas: HTMLCanvasElement, handlers: InputHandlers):
     let action: Action | undefined;
     if (code === 'KeyP' || k === 'p') action = 'pause';
     else if (code === 'KeyM' || k === 'm') action = 'mute';
-    else if (k === 'escape') action = 'escape';
+    else if (k === 'escape' && platform.escapeKey) action = 'escape';
     if (action === undefined) return;
     press();
     handlers.onAction(action);
