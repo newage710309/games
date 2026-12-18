@@ -27,6 +27,8 @@ CrazyGames の 2 つは同じ作品の代わりどうし。提出するのは片
 - `index.html`：`<!-- @website -->` 〜 `<!-- /@website -->` は自社サイト版にだけ残る（ナビ・解析・OGP）。`%t:キー%` は辞書の文になる。
 - 止まる理由（タブ非表示・SDK・広告）は `Suspender` がまとめる。復帰しても、手動のポーズと消音は解除しない。
 
+- `shared/tools/crazygames-video.mjs`・`recording-build.mjs`・`recording-page.ts`：CrazyGames 申請用の動画の共通部品（書き出しと検査・画面の形の差しかえ・録画ページ）。使い方は 005 と 008 の README。
+
 配信先ごとの決まりで、動きを変えているところ：
 
 | | 言語の切り替え | 全体の消音 | Esc | セーブ | 広告 |

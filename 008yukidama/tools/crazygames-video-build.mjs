@@ -1,18 +1,9 @@
-// 申請用動画のための、録画専用ビルド。src/ のファイルは書きかえず、読みこむときにだけ画面の形を差しかえる。
+// 申請用動画のための、画面の形の差しかえ。src/ のファイルは書きかえず、読みこむときにだけ行う（shared/tools/recording-build.mjs）。
 // ゲームの進み方・当たり判定・文言・絵は、CrazyGames（SDK なし）版と同じもの。
-import { readFileSync } from 'node:fs';
-import { basename, dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { build } from 'esbuild';
+import { resolve } from 'node:path';
+import { bundleForRecording } from '../../shared/tools/recording-build.mjs';
 
-const gameDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const sharedDir = resolve(gameDir, '../shared');
-
-/** 必ず 1 か所だけ置きかえる。ゲームのコードが変わって合わなくなったら、止める。 */
-function swap(src, from, to, file) {
-  if (src.split(from).length !== 2) throw new Error(`${file}: 録画用の差しかえ先が見つかりません: ${from}`);
-  return src.replace(from, () => to);
-}
+const gameDir = resolve(import.meta.dirname, '..');
 
 /** 画面の形（width × height、論理座標）に合わせた差しかえ。情報欄などは、ゲームと同じ 480 のはばで中央に置く。 */
 function patches({ width, height, ballY }) {
@@ -51,31 +42,4 @@ function patches({ width, height, ballY }) {
   };
 }
 
-export async function bundle(entry, screen, platform = 'browser') {
-  const table = patches(screen);
-  const used = new Set();
-  const result = await build({
-    entryPoints: [entry],
-    bundle: true,
-    write: false,
-    format: 'esm',
-    platform,
-    target: 'es2022',
-    alias: { '@platform': resolve(sharedDir, 'platform/crazygames-basic.ts'), '@shared': sharedDir },
-    plugins: [
-      {
-        name: 'recording-screen',
-        setup(b) {
-          b.onLoad({ filter: /[\\/]src[\\/]game[\\/](constants|game|scene|render)\.ts$/ }, ({ path }) => {
-            const file = basename(path);
-            used.add(file);
-            let contents = readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
-            for (const [from, to] of table[file]) contents = swap(contents, from, to, file);
-            return { contents, loader: 'ts' };
-          });
-        }
-      }
-    ]
-  });
-  return result.outputFiles[0].text;
-}
+export const bundle = (entry, screen, platform) => bundleForRecording({ gameDir, entry, patches: patches(screen), platform });

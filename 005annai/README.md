@@ -67,3 +67,12 @@ npm run build      # dist/ に自社サイト版を出力（base: './' なので
 
 - `design.html`（開発時だけ）：場面ごとの画面と、お客さん・変装ゆきだるまの一覧。
 - 開発時はコンソールから `__game`（状態）、`__seededRandom`（乱数の固定）、`__render` を使える。
+
+## CrazyGames 申請用の動画
+
+`005annai/` で `node tools/crazygames-video.mjs`（横長だけなら末尾に `landscape`、縦長だけなら `portrait`）。
+英語版の横長（1920×1080）と縦長（1080×1620）を、無音・60fps で `../release/crazygames/annai-crazygames-<形>.mp4` に書き出し、ffprobe などで仕様を検査する。
+
+- ffmpeg と Chrome（か Edge）が必要。冒頭 0.5 秒のカバー画像は、同じフォルダの `Annai-landscape.jpg` と `Annai-portrait.jpg`。
+- 操作は録画専用の自動プレイ（`tools/crazygames-video-run.ts`）。種を決めて 1/60 秒ずつ進めるので、何度でも同じ動きになる。使う場面は `crazygames-video.mjs` の `RUN` で決める。
+- ゲームの座標（480×640）は変えず、中央に置いて、外側の空・森・雪・道・旗を描き足す。横長では会場の看板を外へ寄せ、案内されたお客さんを画面のはしまで歩かせる。差しかえは `tools/crazygames-video-build.mjs` が読みこむときにだけ行い、`src/` は変えない。`src/` が変わって差しかえ先が合わなくなると、エラーで止まる。難しさや配置を変えたら、場面を選びなおす。
