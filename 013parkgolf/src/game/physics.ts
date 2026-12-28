@@ -305,10 +305,11 @@ export function stepBall(hole: Hole, b: Ball, clock: number, events?: BallEvent[
   }
 
   // 止まる：遅くなって、坂の引っぱりが地面の転がりにくさに負けたら
+  // （氷は転がりにくさが小さいので、余裕を持たせて比べると、止まったボールがいつまでも「転がり中」のままになる）
   const sp2 = Math.hypot(b.vx, b.vy);
   const sg = Math.hypot(sl.ax, sl.ay);
   const frNow = now === 'fairway' ? FRICTION.fairway * (hole.fairwayDrag ?? 1) : FRICTION[now];
-  if ((sp2 < 4 && sg < frNow * 0.4) || b.t > 30) {
+  if ((sp2 < 4 && sg < frNow) || b.t > 30) {
     b.vx = 0;
     b.vy = 0;
     b.done = 'stop';
