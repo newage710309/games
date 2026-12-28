@@ -129,9 +129,20 @@ export function newBall(x: number, y: number): Ball {
   return { x, y, vx: 0, vy: 0, roll: 0, safeX: x, safeY: y, tunnelCool: 0, t: 0, done: null };
 }
 
+/**
+ * 強さ（引いた長さの割合 0..1）から、打ち出す速さの割合を決める。
+ * 転がるきょりは速さの 2 乗に比例するので、速さをそのまま割合にすると、半分引いてもきょりは 1/4 にしかならない。
+ * 引いた長さときょりが同じ割合になるように（半分引けば、きょりもだいたい半分）、平方根をとる。
+ * ごく弱いところだけは、カップの近くのパットが強くなりすぎないように、さらに弱める。
+ */
+export function speedRatio(power: number): number {
+  const p = Math.max(0, Math.min(1, power));
+  return Math.sqrt(p * (1 - Math.exp(-p / 0.1)));
+}
+
 /** 打つ（aim の向きへ、強さ power 0..1）。 */
 export function launch(b: Ball, aim: number, power: number): void {
-  const v = V_MAX * Math.max(0, Math.min(1, power));
+  const v = V_MAX * speedRatio(power);
   b.vx = Math.cos(aim) * v;
   b.vy = Math.sin(aim) * v;
   b.t = 0;
