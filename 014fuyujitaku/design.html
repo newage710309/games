@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- デザイン確認用のページ（開発時だけ使う。ビルドには含めない）。 -->
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>デザイン確認 - さくらちゃんのふゆじたく</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { margin: 0; padding: 16px 8px 40px; background: #1b1f2a; color: #dde; font-family: system-ui, sans-serif; }
+      main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 20px 16px; align-items: start; }
+      figure { margin: 0 auto; width: 100%; max-width: 480px; }
+      canvas { display: block; width: 100%; height: auto; border-radius: 10px; }
+      figcaption { font-size: 14px; padding: 6px 4px 0; }
+    </style>
+  </head>
+  <body>
+    <main></main>
+    <script type="module" src="/src/design.ts"></script>
+  </body>
+</html>
