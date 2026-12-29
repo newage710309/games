@@ -14,7 +14,7 @@ import { blink, COLOR, drawButton, num, outlinedText, rr, text } from './ui';
 type Ctx = CanvasRenderingContext2D;
 
 /** タイトルの実：段階・x・y・角度。 */
-const TITLE_NUTS: readonly (readonly [number, number, number, number])[] = [
+export const TITLE_NUTS: readonly (readonly [number, number, number, number])[] = [
   [7, 140, 514, 0.3],
   [5, 268, 542, 0],
   [4, 357, 553, 0.4],

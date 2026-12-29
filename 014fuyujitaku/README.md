@@ -94,7 +94,12 @@ npm run bot        # 難しさの確認。回数と最初の種を変えると�
 - `design.html`（開発時だけ）：場面ごとの画面と、木の実の一覧。
 - 開発時はコンソールから `__game`（状態）、`__Game`、`__render` を使える。
 - 保存するのはハイスコアだけ（localStorage の `sakura-fuyujitaku.highscore.v1`）。
-- OGP 画像（`public/og.jpg`）と宣伝動画は未作成。`index.html` は `og.jpg` を指しているので、公開の前に用意する。
+- `public/og.jpg`：OGP 画像（1200×630）。`promo/fuyujitaku_promo.mp4`：告知動画（インスタのストーリー用、縦 1080×1920・30fps・約 20 秒・効果音つき。
+  9 れんさ → こぐま → リス → ふゆごもりの実 → タイトル）。`public/` には入れない。
+- OGP 画像と告知動画は、`promo.html`（開発時だけ）でボットにゲームを遊ばせ、見せ場を探して描く（`src/promo.ts`）。作り方：
+  1. 画像を受け取って保存するローカルのサーバー（`http://localhost:5191/<ファイル名>` に POST された data URL を保存する）を立てる。
+  2. `npm run dev` で `promo.html` を開き、コンソールで `await __makeOg()`（`og.jpg`）と `await __makeVideo()`（コマ `v_0000.jpg` … と音のきっかけ `promo_sounds.json`）を呼ぶ。
+  3. `npm run promo -- <保存したフォルダ> promo/fuyujitaku_promo.mp4`。ゲームと同じ効果音を WAV に合成し、ffmpeg でふつうの MP4 にする。
 
 ## 公開
 

@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "bot": "esbuild tools/bot.ts --bundle --platform=node --log-level=warning --outfile=dist-tools/bot.cjs && node dist-tools/bot.cjs"
+    "bot": "esbuild tools/bot.ts --bundle --platform=node --log-level=warning --outfile=dist-tools/bot.cjs && node dist-tools/bot.cjs",
+    "promo": "esbuild tools/promo.ts --bundle --platform=node --log-level=warning --outfile=dist-tools/promo.cjs && node dist-tools/promo.cjs"
   },
   "devDependencies": {
     "typescript": "^5.6.3",

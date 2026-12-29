@@ -162,10 +162,10 @@ function drawBubble(ctx: Ctx, x: number, y: number, w: number, h: number, tipX: 
   ctx.fillRect(mid - 5, y + h - 3, 10, 4);
 }
 
-/** 大きなお知らせが出ているか。あふれそうなときは、すばこを隠さないように出さない。 */
+/** 大きなお知らせが出ているか。もらいに行くとき（残り 0）と、すばこを隠したくないあふれそうなときは出さない。 */
 function cardShown(game: Game): boolean {
   const s = game.visitor;
-  return game.phase === 'playing' && s !== null && s.mood === 'ask' && s.t >= CARD_FROM && s.t < CARD_UNTIL && !game.warning;
+  return game.phase === 'playing' && s !== null && s.mood === 'ask' && s.t >= CARD_FROM && s.t < CARD_UNTIL && game.visitLeft > 0 && !game.warning;
 }
 
 function requestVars(game: Game, s: Visitor): Record<string, string | number> {

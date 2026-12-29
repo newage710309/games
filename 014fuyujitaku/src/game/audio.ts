@@ -17,7 +17,7 @@ const ATTACK = 0.006;
 /** 音量を保つ区間の割合。すぐ減衰させると実効音量が下がって小さく聞こえる。 */
 const SUSTAIN = 0.55;
 
-interface Tone {
+export interface Tone {
   /** 発振器の周波数。noise のときはフィルターの中心周波数。 */
   freq: number;
   dur: number;
@@ -38,7 +38,7 @@ const FANFARE: Tone[] = [
   { freq: 1175, dur: 0.34, type: 'triangle', gain: 0.2, with: true }
 ];
 
-const TONES: Record<SoundName, Tone[]> = {
+export const TONES: Record<SoundName, Tone[]> = {
   // ぽと
   drop: [{ freq: 520, dur: 0.09, type: 'triangle', gain: 0.24, sweepTo: 260 }],
   // ふゆごもりの実がゆれる（かたかた）
@@ -114,6 +114,24 @@ const TONES: Record<SoundName, Tone[]> = {
 /** ハ長調の音階（ドから数えた段）を周波数にする。 */
 const SCALE = [0, 2, 4, 5, 7, 9, 11];
 const noteOf = (step: number): number => 261.63 * 2 ** (Math.floor(step / 7) + SCALE[step % 7]! / 12);
+
+/** 木琴のような音。段階が上がるほど低く太く、連鎖が進むほど音階を 1 つずつ上げる。 */
+export function mergeTones(level: number, chain: number): Tone[] {
+  const freq = noteOf((TOP_LEVEL - level) * 2 + 2 + Math.min(chain - 1, 9));
+  const dur = 0.2 + level * 0.05;
+  const tones: Tone[] = [
+    { freq, dur, type: 'sine', gain: 0.5 },
+    { freq: freq * 4, dur: 0.05, type: 'sine', gain: 0.14 }
+  ];
+  if (level >= 4) tones.push({ freq: freq / 2, dur: dur * 1.2, type: 'triangle', gain: 0.06 * level });
+  return tones;
+}
+
+/** 小さな木の音。大きい実ほど低い。 */
+export function knockTone(level: number, strength: number): Tone {
+  const freq = 900 * 0.78 ** (level - 1);
+  return { freq, dur: 0.05 + level * 0.008, type: 'triangle', gain: 0.06 + 0.16 * strength, sweepTo: freq * 0.7 };
+}
 
 /** 実がぶつかる音を同時に鳴らす数。 */
 const MAX_KNOCKS = 3;
@@ -214,27 +232,20 @@ export class Audio implements GameAudio {
     }
   }
 
-  /** 木琴のような音。段階が上がるほど低く太く、連鎖が進むほど音階を 1 つずつ上げる。 */
   merge(level: number, chain: number): void {
     const at = this.now();
     if (at === null) return;
-    const freq = noteOf((TOP_LEVEL - level) * 2 + 2 + Math.min(chain - 1, 9));
-    const dur = 0.2 + level * 0.05;
-    this.sound({ freq, dur, type: 'sine', gain: 0.5 }, at, 0);
-    this.sound({ freq: freq * 4, dur: 0.05, type: 'sine', gain: 0.14 }, at, 0);
-    if (level >= 4) this.sound({ freq: freq / 2, dur: dur * 1.2, type: 'triangle', gain: 0.06 * level }, at, 0);
+    for (const tone of mergeTones(level, chain)) this.sound(tone, at, 0);
   }
 
-  /** 小さな木の音。大きい実ほど低い。 */
   knock(level: number, strength: number): void {
     const at = this.now();
     if (at === null) return;
     this.knocks = this.knocks.filter((end) => end > at);
     if (this.knocks.length >= MAX_KNOCKS) return;
-    const dur = 0.05 + level * 0.008;
-    this.knocks.push(at + dur);
-    const freq = 900 * 0.78 ** (level - 1);
-    this.sound({ freq, dur, type: 'triangle', gain: 0.06 + 0.16 * strength, sweepTo: freq * 0.7 }, at, 0);
+    const tone = knockTone(level, strength);
+    this.knocks.push(at + tone.dur);
+    this.sound(tone, at, 0);
   }
 
   /** 1 つの音を鳴らす。sustain は音量を保つ割合（0 = たたいた音のように、すぐ減っていく）。 */
