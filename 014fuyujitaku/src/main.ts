@@ -90,9 +90,9 @@ const suspender = new Suspender({
 /** 操作の受けつけを始める。 */
 function attach(): void {
   attachInput(canvas, {
-    onDown: (x, y) => !suspender.suspended && game.pointerDown(x, y),
-    onMove: (x, y) => game.pointerMove(x, y),
-    onUp: (x, y) => !suspender.suspended && game.pointerUp(x, y),
+    onDown: (x, y, touch) => !suspender.suspended && game.pointerDown(x, y, touch),
+    onMove: (x, y, touch) => game.pointerMove(x, y, touch),
+    onUp: (x, y, touch) => !suspender.suspended && game.pointerUp(x, y, touch),
     onCancel: () => game.pointerCancel(),
     onAxis: (dir) => game.setAxis(dir),
     onConfirm: (key) => !suspender.suspended && game.confirm(key),

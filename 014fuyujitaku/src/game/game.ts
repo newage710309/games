@@ -231,7 +231,7 @@ export class Game {
   private runs = 0;
 
   /** 押している指・マウス。押し始めた場面でだけ効く。 */
-  private press: { phase: Phase; onPause: boolean; y: number } | null = null;
+  private press: { phase: Phase; onPause: boolean; x: number; y: number } | null = null;
   private carry = 0;
 
   /** 自己ベストが変わったとき（保存用）。 */
@@ -335,19 +335,30 @@ export class Game {
   // --- 入力 ---------------------------------------------------------------
   // 座標はゲームの画面のもの。キャンバスの外（下の余白など）なら、はみ出した値のまま届く。
 
-  pointerDown(x: number, y: number): void {
+  // マウス：実はカーソルの真下。タッチ：触っただけでは動かず、指を動かした分だけ動く。
+
+  pointerDown(x: number, y: number, touch = false): void {
     const onPause = this.phase === 'playing' && inside(PAUSE_BUTTON, x, y);
-    this.press = { phase: this.phase, onPause, y };
-    if (!onPause) this.aim(x);
+    this.press = { phase: this.phase, onPause, x, y };
+    if (!onPause && !touch) this.aim(x);
   }
 
   /** 押しながら、またはマウスを動かしただけ。 */
-  pointerMove(x: number, y: number): void {
-    if (this.press !== null) this.press.y = y;
-    if (this.press?.onPause !== true) this.aim(x);
+  pointerMove(x: number, y: number, touch = false): void {
+    const { press } = this;
+    if (press?.onPause !== true) {
+      if (!touch) this.aim(x);
+      // 壁の内側の位置に足していくので、壁に当たったあとも、指を返せばすぐ動く
+      else if (press !== null) this.aim(this.holdX + x - press.x);
+    }
+    if (press !== null) {
+      press.x = x;
+      press.y = y;
+    }
   }
 
-  pointerUp(x: number, y: number): void {
+  pointerUp(x: number, y: number, touch = false): void {
+    this.pointerMove(x, y, touch);
     const press = this.press;
     this.press = null;
     // 押し始めと場面が変わっていたら、何もしない（落とす操作の続きで、結果を飛ばさないため）
@@ -360,7 +371,6 @@ export class Game {
         if (press.onPause) {
           if (inside(PAUSE_BUTTON, x, y)) this.togglePause();
         } else if (y >= TOP_BAR_H) {
-          this.aim(x);
           this.drop();
         }
         break;

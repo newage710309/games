@@ -281,6 +281,31 @@ test('操作：はなすと落ち、上の帯ではなすと落とさない。�
   assert.equal(game.drops, 1, '取り消された指では落とさない');
 });
 
+test('タッチ：触っても動かず、指を動かした分だけ動く。壁に当たっても、指を返せばすぐ動く', () => {
+  const game = started();
+  const from = game.holdX;
+  game.pointerDown(400, 900, true);
+  assert.equal(game.holdX, from, '触っただけでは動かない');
+  game.pointerMove(360, 900, true);
+  assert.equal(game.holdX, from - 40);
+  game.pointerUp(350, 900, true);
+  assert.deepEqual([game.drops, game.world.nuts[0]!.x], [1, from - 50]);
+  run(game, DROP_COOLDOWN + 0.02);
+  game.pointerDown(60, 900, true);
+  assert.equal(game.holdX, from - 50, '前に落とした場所から始まる');
+  game.pointerMove(-400, 900, true);
+  const wall = BOX.left + NUTS[game.holding]!.r;
+  assert.equal(game.holdX, wall);
+  game.pointerMove(-370, 900, true);
+  assert.equal(game.holdX, wall + 30);
+  // 指を置いたままポーズになったら、その指ではもう動かない
+  game.interrupt();
+  game.togglePause();
+  game.pointerMove(300, 900, true);
+  game.pointerUp(300, 900, true);
+  assert.deepEqual([game.holdX, game.drops], [wall + 30, 1]);
+});
+
 test('ポーズ：❚❚ で止まり、つづけるを押した指では落とさない。割りこみは再開しない', () => {
   const game = started();
   game.pointerDown(20, 20);

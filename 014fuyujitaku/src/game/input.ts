@@ -4,12 +4,12 @@ import { HEIGHT, WIDTH } from './constants';
 export type Action = 'pause' | 'mute';
 
 export interface InputHandlers {
-  // 座標はゲームの画面のもの。キャンバスの外なら、はみ出した値のまま渡す。
+  // 座標はゲームの画面のもの。キャンバスの外なら、はみ出した値のまま渡す。touch は、マウスではなく指（ペン）か。
   /** 指・マウスを押した。 */
-  onDown(x: number, y: number): void;
+  onDown(x: number, y: number, touch: boolean): void;
   /** 押したまま動かした（マウスは、押していなくても）。 */
-  onMove(x: number, y: number): void;
-  onUp(x: number, y: number): void;
+  onMove(x: number, y: number, touch: boolean): void;
+  onUp(x: number, y: number, touch: boolean): void;
   /** 押していたのが取り消された（通知や、ブラウザの割りこみ）。 */
   onCancel(): void;
   /** キーの向き（-1, 0, 1）。 */
@@ -26,11 +26,12 @@ export interface InputHandlers {
  * - 見るのは最初の 1 本の指だけ。
  */
 export function attachInput(canvas: HTMLCanvasElement, handlers: InputHandlers): void {
-  const at = (e: PointerEvent): [number, number] => {
+  const at = (e: PointerEvent): [number, number, boolean] => {
     const r = canvas.getBoundingClientRect();
     return [
       ((e.clientX - r.left - canvas.clientLeft) * WIDTH) / canvas.clientWidth,
-      ((e.clientY - r.top - canvas.clientTop) * HEIGHT) / canvas.clientHeight
+      ((e.clientY - r.top - canvas.clientTop) * HEIGHT) / canvas.clientHeight,
+      e.pointerType !== 'mouse'
     ];
   };
 
