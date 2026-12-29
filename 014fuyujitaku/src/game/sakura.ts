@@ -1,5 +1,5 @@
 // さくらちゃん（主人公）を Canvas2D で描く。画像ファイルは使わない。
-// パークゴルフ（013）の sakura.ts をそのままコピーしたもの（もとは 011 の絵）。
+// パークゴルフ（013）の sakura.ts のコピーに、給食当番（012）の しょんぼりした目（sad）を足したもの。
 
 const KAPPA = 0.5523;
 
@@ -52,7 +52,7 @@ let tailLen = 0;
 /** 見た目の向き。front = 正面（下向き）、back = 後ろ姿（上向き）、left / right = 真横。 */
 export type SakuraView = 'front' | 'back' | 'left' | 'right';
 
-export type SakuraEyes = 'dot' | 'happy' | 'shock' | 'sleepy' | 'closed' | 'squint' | 'wink';
+export type SakuraEyes = 'dot' | 'happy' | 'shock' | 'sleepy' | 'closed' | 'squint' | 'wink' | 'sad';
 
 export interface SakuraOptions {
   view?: SakuraView;
@@ -68,7 +68,8 @@ export interface SakuraOptions {
   dead?: boolean;
   /**
    * 目の形（正面のみ）。dot = ふつう、happy = にっこり閉じた目、shock = びっくり、
-   * sleepy = とろんと半分閉じた目、closed = ねむって閉じた目、squint = ぎゅっとつぶった目（＞＜）、wink = 片目をつぶる。
+   * sleepy = とろんと半分閉じた目、closed = ねむって閉じた目、squint = ぎゅっとつぶった目（＞＜）、wink = 片目をつぶる、
+   * sad = しょんぼり（下がり眉と、少し下を見る目）。
    */
   eyes?: SakuraEyes;
   /** 大きく口をあける（あくび）。 */
@@ -359,6 +360,21 @@ export function drawSakura(ctx: CanvasRenderingContext2D, cx: number, cy: number
     ctx.moveTo(7.6 + fx, -4 + fy);
     ctx.lineTo(4.4 + fx, -2.4 + fy);
     ctx.lineTo(7.6 + fx, -0.8 + fy);
+    ctx.stroke();
+  } else if (eyes === 'sad') {
+    // しょんぼり：少し下を見る目と、八の字の下がり眉
+    ctx.fillStyle = C.ink;
+    ctx.beginPath();
+    ctx.arc(-5.6 + fx, -1.6 + fy, 1.25, 0, Math.PI * 2);
+    ctx.arc(5.6 + fx, -1.6 + fy, 1.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(-7.8 + fx, -4.2 + fy);
+    ctx.lineTo(-4.2 + fx, -5.6 + fy);
+    ctx.moveTo(7.8 + fx, -4.2 + fy);
+    ctx.lineTo(4.2 + fx, -5.6 + fy);
     ctx.stroke();
   } else if (eyes === 'wink') {
     // 向かって右の目をつぶる

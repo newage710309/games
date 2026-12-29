@@ -152,7 +152,7 @@ function sakuraSheet(ctx: Ctx): void {
     ['2れんさ 以上', { spread: 0.75, eyes: 'happy', beakOpen: true }, 0],
     ['あふれそう', { spread: 0.75, eyes: 'shock' }, 0],
     ['きたかぜ', { spread: 0.75, eyes: 'squint', rotate: 0.2 }, 0],
-    ['けっか（120日 未満）', { eyes: 'happy' }, 0],
+    ['けっか（120日 未満）', { eyes: 'sad', squash: 0.07 }, 0],
     ['けっか（120日 以上）', { eyes: 'happy', beakOpen: true }, 0]
   ];
   list.forEach(([label, look, nut], k) => {

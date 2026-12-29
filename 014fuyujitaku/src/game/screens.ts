@@ -73,7 +73,8 @@ export function drawResultScreen(ctx: Ctx, game: Game): void {
       drawAnimal(ctx, 240 + FRIEND_SLOTS[k]!, 126, kind, { scale: 1.2, mood: 'happy', shadow: false });
     });
   }
-  drawSakura(ctx, 240, 96, { scale: 1.9, eyes: 'happy', beakOpen: ready, shadow: false });
+  // 120 日に届いたら笑顔、届かなければ、がっかりして少ししぼむ
+  drawSakura(ctx, 240, 96, { scale: 1.9, eyes: ready ? 'happy' : 'sad', beakOpen: ready, squash: ready ? 0 : 0.07, shadow: false });
 
   outlinedText(ctx, tr(ready ? 'overGoal' : 'overFull'), 240, 164, 31, ready ? '#ffd9e5' : '#ffffff', ready ? '#8a2f52' : '#2a3668', 380);
   text(ctx, tr('resultDays', { n: num(days) }), 240, 214, 26, '#fff3b8', 'center', 380);
